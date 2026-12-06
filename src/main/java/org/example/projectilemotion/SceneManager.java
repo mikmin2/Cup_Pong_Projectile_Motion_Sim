@@ -1,0 +1,142 @@
+package org.example.projectilemotion;
+
+import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.stage.Stage;
+
+
+
+public class SceneManager {
+    private final Stage stage;
+
+    /**
+     * Constructor that initializes the SceneManager
+     * with the game's primary stage.
+     *
+     * @param stage the primary window used to display
+     *              the different game screens
+     */
+    public SceneManager(Stage stage) {
+        this.stage = stage;
+    }
+
+    /**
+     * Changes the current scene displayed on the stage.
+     * Stops and clears any previous ball animation before
+     * displaying the new scene.
+     *
+     * @param root the root container of the new scene
+     */
+    public void changeScene(Parent root) {
+        Ball.getPath().stop();
+        Ball.getPath().getChildren().clear();
+        Ball.getPath().setOnFinished(null);
+
+        Scene scene = new Scene(root, 1000, 800);
+
+        stage.setScene(scene);
+    }
+
+    /**
+     * Creates and displays the main menu of the game.
+     * Passes the current SceneManager to the StartMenu
+     * so that its buttons can navigate between screens.
+     */
+    public void showStartMenu() {
+
+        StartMenu menu = new StartMenu(this);
+
+        changeScene(menu);
+    }
+
+    /**
+     * Creates and displays the level selection screen.
+     * Generates ten buttons representing the available levels
+     * and arranges them in a grid.
+     *
+     * Each level button opens its corresponding gameplay
+     * screen, while the Main Menu button returns the player
+     * to the start menu.
+     *
+     * This is a rough design and will be changed
+     */
+    public void showLevelSelection() {
+
+        VBox layout = new VBox(30);
+
+        layout.setAlignment(Pos.CENTER);
+
+        layout.setStyle(
+                "-fx-background-color: Color.DARKGREEN;"
+        );
+
+        Label title = new Label("SELECT LEVEL");
+
+        title.setStyle(
+                "-fx-font-size: 42px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: white;"
+        );
+
+        GridPane levels = new GridPane();
+
+        levels.setAlignment(Pos.CENTER);
+        levels.setHgap(15);
+        levels.setVgap(15);
+
+        for (int i = 1; i <= 10; i++) {
+
+            int selectedLevel = i;
+
+            Button button = new Button("Level " + i);
+
+            button.setPrefSize(130, 90);
+
+            button.setOnAction(e ->
+                    showGameplay(selectedLevel));
+
+            levels.add(
+                    button,
+                    (i - 1) % 5,
+                    (i - 1) / 5
+            );
+        }
+        Button backButton = new Button("Main Menu");
+
+        backButton.setOnAction(e -> showStartMenu());
+
+        layout.getChildren().addAll(
+                title,
+                levels,
+                backButton
+        );
+
+        changeScene(layout);
+    }
+
+    /**
+     * Creates and displays the gameplay screen for
+     * the selected level.
+     *
+     * Uses a scene with dimensions of 700 by 700 to
+     * match the gameplay area's dimensions.
+     *
+     * @param levelNumber the level selected by the player
+     */
+    public void showGameplay(int levelNumber) {
+
+        GameView gameView = new GameView(this, levelNumber);
+
+        Scene scene = new Scene(gameView, 700, 700);
+
+        stage.setScene(scene);
+    }
+
+
+}
