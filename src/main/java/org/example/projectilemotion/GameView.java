@@ -41,10 +41,6 @@ public class GameView extends Pane {
 
     private SceneManager sceneManager;
 
-
-
-
-
     /**
      * Constructor that initializes the gameplay screen,
      * creates the background, loads the selected level,
@@ -118,9 +114,6 @@ public class GameView extends Pane {
         platforms = new Rectangle[cups.length];
         balls = new Ball[level.getMaxAttempts()];
 
-
-
-
         allHitBoxes = new HitBox[cups.length * 3];
 
         int index = 0;
@@ -138,7 +131,6 @@ public class GameView extends Pane {
 
                 index++;
             }
-
         }
 
         velocitySlider.setShowTickLabels(true);
@@ -171,9 +163,7 @@ public class GameView extends Pane {
     private Rectangle createPlatform(Cup cup) {
 
         double x = cup.getLayoutX() + 5;
-
         double y = cup.getLayoutY() + 120;
-
         double platformHeight = GROUND - y;
 
         Rectangle platform = new Rectangle(
@@ -220,7 +210,6 @@ public class GameView extends Pane {
         currentBall.setAngle(angleSlider.getValue());
         currentBall.setVelocity(velocitySlider.getValue());
         currentBall.getArrow().setVisible(false);
-
 
         shootButton.setDisable(true);
         angleSlider.setDisable(true);
@@ -288,8 +277,6 @@ public class GameView extends Pane {
 
             currentBall.getPathVisualizer().setVisible(true);
         });
-
-
     }
 
     /**
@@ -307,28 +294,16 @@ public class GameView extends Pane {
      * @return true if the balls touches or overlaps the platform,
      *         otherwise false
      */
-    private boolean isPlatformColliding(
-            Rectangle platform,
-            double ballX,
-            double ballY,
-            double radius) {
+    private boolean isPlatformColliding(Rectangle platform, double ballX, double ballY, double radius) {
 
         double left = platform.getX();
-
         double right = left + platform.getWidth();
-
         double top = platform.getY();
-
         double bottom = top + platform.getHeight();
-
         double closestX = Math.max(left, Math.min(ballX, right));
-
         double closestY = Math.max(top, Math.min(ballY, bottom));
-
         double distanceX = ballX - closestX;
-
         double distanceY = ballY - closestY;
-
         return distanceX * distanceX + distanceY * distanceY <= radius * radius;
     }
 
@@ -360,11 +335,8 @@ public class GameView extends Pane {
         HBox topBar = new HBox(20);
 
         topBar.setAlignment(Pos.CENTER);
-
         topBar.setPrefWidth(WIDTH);
-
         topBar.setLayoutY(15);
-
         topBar.getChildren().addAll(
                 levelLabel,
                 levelName
@@ -388,16 +360,12 @@ public class GameView extends Pane {
                         "-fx-text-fill: white;"
         );
 
-
         Label angleLabel = new Label("Launch Angle: 55°");
 
         angleLabel.setStyle(
                 "-fx-text-fill: white;" +
                         "-fx-font-size: 16px;"
         );
-
-
-
 
         angleSlider.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
@@ -410,7 +378,6 @@ public class GameView extends Pane {
                     );
                 }
         );
-
 
         Label velocityLabel = new Label("Initial Velocity: 165");
 
@@ -431,11 +398,8 @@ public class GameView extends Pane {
                 }
         );
 
-
         shootButton = new Button("SHOOT");
-
         shootButton.setPrefSize(240, 45);
-
         shootButton.setStyle(
                 "-fx-background-color: crimson;" +
                         "-fx-text-fill: white;" +
@@ -445,7 +409,6 @@ public class GameView extends Pane {
 
         shootButton.setOnAction(e -> shoot());
 
-
         mainMenuButton = new Button("MAIN MENU");
 
         mainMenuButton.setPrefSize(240, 45);
@@ -453,17 +416,12 @@ public class GameView extends Pane {
         mainMenuButton.setOnAction(e ->
                 sceneManager.showStartMenu());
 
-
         VBox controls = new VBox(20);
 
         controls.setAlignment(Pos.CENTER);
-
         controls.setPadding(new Insets(20));
-
         controls.setPrefSize(300, HEIGHT);
-
         controls.setLayoutX(WIDTH);
-
         controls.setStyle(
                 "-fx-background-color: #202824;"
         );

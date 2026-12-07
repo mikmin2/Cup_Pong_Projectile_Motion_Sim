@@ -130,9 +130,7 @@ public class StartMenu extends StackPane {
     private Pane createBackground() {
 
         Pane background = new Pane();
-
         background.setPrefSize(1000, 800);
-
         Rectangle wall = new Rectangle(1000, 800);
 
         wall.setFill(new LinearGradient(
@@ -166,16 +164,13 @@ public class StartMenu extends StackPane {
         Group woodGrain = new Group();
 
         for (int i = 0; i < 16; i++) {
-
             Line grain = new Line(
                     0, 600 + i * 15,
                     1000, 425 + i * 26
             );
 
             grain.setStroke(Color.BEIGE);
-
             grain.setOpacity(0.15);
-
             woodGrain.getChildren().add(grain);
         }
 

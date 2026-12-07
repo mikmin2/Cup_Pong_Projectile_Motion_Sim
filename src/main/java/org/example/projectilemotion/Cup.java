@@ -13,11 +13,12 @@ public class Cup extends Group {
 
 
     private HitBox[] hitBoxes;
-    private boolean scored = false;
+    private boolean scored;
     private Level level;
 
     public Cup (double x, double y, Level level){
         this.level = level;
+        this.scored = false;
         setLayoutX(x);
         setLayoutY(y);
 
@@ -35,7 +36,6 @@ public class Cup extends Group {
         Ellipse rim = new Ellipse(width / 2, 10, width / 2 + 4, 12);
         rim.setFill(Color.WHITE);
 
-
         Ellipse opening = new Ellipse(width / 2, 10, width / 2 - wall, 7);
         opening.setFill(Color.rgb(128, 0, 32));
 
@@ -43,30 +43,24 @@ public class Cup extends Group {
 
         hitBoxes = new HitBox[3];
 
-
         hitBoxes[0] = new HitBox(
                 x, y,
                 new double[]{0, wall},
                 new double[]{10, height},
                 false, this
         );
-
-
         hitBoxes[1] = new HitBox(
                 x, y,
                 new double[]{width - wall, width},
                 new double[]{10, height},
                 false, this
         );
-
-
         hitBoxes[2] = new HitBox(
                 x, y,
                 new double[]{wall + 10, width - wall - 10},
                 new double[]{20, 30},
                 true, this
         );
-
     }
 
     public  void setScored(boolean wasScored) {
@@ -84,5 +78,7 @@ public class Cup extends Group {
         return hitBoxes;
     }
 
-
+    public boolean isScored() {
+        return scored;
+    }
 }

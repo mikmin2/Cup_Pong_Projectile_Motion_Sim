@@ -175,7 +175,6 @@ public class Ball {
         path.play();
     }
 
-
     // setters/getters
     public void setOverlapping(boolean overlapping) {
         isOverlapping = overlapping;

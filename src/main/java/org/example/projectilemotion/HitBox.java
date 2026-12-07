@@ -41,7 +41,6 @@ public class HitBox {
         double bottom = Yposition + Yrange[1];
 
         double closestX = Math.max(left, Math.min(ballFinalX, right));
-
         double closestY = Math.max(top, Math.min(ballFinalY, bottom));
 
         double distanceX = ballFinalX - closestX;

@@ -113,7 +113,6 @@ public class SceneManager {
                 levels,
                 backButton
         );
-
         changeScene(layout);
     }
 
@@ -134,6 +133,5 @@ public class SceneManager {
 
         stage.setScene(scene);
     }
-
 
 }

@@ -15,61 +15,49 @@ public class Level {
      * @throws IllegalArgumentException if the level number is invalid
      */
     public Level(int levelNumber) {
-
         cups = switch (levelNumber) {
-
             case 1 -> new Cup[]{
                     new Cup(380, 400, this)
             };
-
             case 2 -> new Cup[]{
                     new Cup(570, 400, this)
             };
-
             case 3 -> new Cup[]{
                     new Cup(450, 260, this)
             };
-
             case 4 -> new Cup[]{
                     new Cup(350, 400, this),
                     new Cup(550, 400, this)
             };
-
             case 5 -> new Cup[]{
                     new Cup(340, 440, this),
                     new Cup(540, 300, this)
             };
-
             case 6 -> new Cup[]{
                     new Cup(340, 300, this),
                     new Cup(540, 440, this)
             };
-
             case 7 -> new Cup[]{
                     new Cup(300, 440, this),
                     new Cup(440, 440, this),
                     new Cup(580, 440, this)
             };
-
             case 8 -> new Cup[]{
                     new Cup(300, 440, this),
                     new Cup(440, 330, this),
                     new Cup(580, 220, this)
             };
-
             case 9 -> new Cup[]{
                     new Cup(300, 250, this),
                     new Cup(440, 440, this),
                     new Cup(580, 250, this)
             };
-
             case 10 -> new Cup[]{
                     new Cup(220, 450, this),
                     new Cup(340, 320, this),
                     new Cup(460, 400, this),
                     new Cup(580, 200, this)
             };
-
             default -> throw new IllegalArgumentException(
                     "Invalid level number"
             );
