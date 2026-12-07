@@ -69,10 +69,18 @@ public class Cup extends Group {
 
     }
 
-    // ran when the cup is scored to make it no longer scorable and decrease the cups remaining in it's parent Level
-    public  void setScored(boolean wasScored) {
-        scored = wasScored;
-        hitBoxes[2].setScoring(!wasScored);
+    /**
+     *  ran when the cup is scored to make it no longer scorable and decrease the cups remaining in it's parent Level
+      */
+    public void wasScored() {
+        scored = true;
+        hitBoxes[2].setScoring(false);
+        level.cupWasScored();
+    }
+
+    public void resetScored() {
+        scored = false;
+        hitBoxes[2].setScoring(true);
     }
 
     public HitBox[] getHitBoxes() {

@@ -41,8 +41,12 @@ public class HitBox {
         double distanceX = ballFinalX - closestX;
         double distanceY = ballFinalY - closestY;
 
-        return distanceX * distanceX
-                + distanceY * distanceY <= radius * radius;
+        boolean isColliding = distanceX * distanceX + distanceY * distanceY <= radius * radius;
+        if (isColliding && this.scoring) {
+            cup.wasScored();
+        }
+
+        return isColliding;
     }
 
     public boolean isScoring(){

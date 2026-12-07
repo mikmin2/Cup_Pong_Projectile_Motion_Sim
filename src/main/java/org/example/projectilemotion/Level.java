@@ -1,7 +1,7 @@
 package org.example.projectilemotion;
 
 public class Level {
-    private int score;
+    private int remainingUnscoredCups;
     private Cup[] cups;
 
     
@@ -86,20 +86,27 @@ public class Level {
                         "Invalid level number"
                 );
         };
-        score = cups.length;
+        remainingUnscoredCups = cups.length;
     }
 
-
+    /**
+     * decreases the scored value by one
+     */
+    public void cupWasScored() {
+        if (this.remainingUnscoredCups > 0) {
+            this.remainingUnscoredCups = this.remainingUnscoredCups - 1;
+        }
+    }
 
     /**
-     * Determines the maximum number of attempts allowed
+     * Determines the maximum number of remainingUnscoredCups allowed
      * for the selected level.
      *
-     * The number of attempts increases as the number
+     * The number of remainingUnscoredCups increases as the number
      * of cups increases throughout the game.
      *
      * @param levelNumber the selected level number from 1 to 10
-     * @return the maximum number of attempts allowed
+     * @return the maximum number of remainingUnscoredCups allowed
      * @throws IllegalArgumentException if the level number is invalid
      */
     public int getMaxAttempts(int levelNumber) {
@@ -147,8 +154,8 @@ public class Level {
         return names[levelNumber - 1];
     }
 
-    public int getScore() {
-        return score;
+    public int getRemainingUnscoredCups() {
+        return remainingUnscoredCups;
     }
 
     public Cup[] getCups() {
