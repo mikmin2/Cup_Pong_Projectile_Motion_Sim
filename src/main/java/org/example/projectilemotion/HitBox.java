@@ -1,10 +1,5 @@
 package org.example.projectilemotion;
 
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
-
-import java.util.Random;
-
 public class HitBox {
     private double Xposition;
     private double Yposition;
@@ -38,7 +33,7 @@ public class HitBox {
     }
 
 
-    public boolean Iscolliding(double ballFinalX, double ballFinalY, double radius){
+    public boolean IsColliding(double ballFinalX, double ballFinalY, double radius){
         double left = Xposition + Xrange[0];
         double right = Xposition + Xrange[1];
 
@@ -52,8 +47,14 @@ public class HitBox {
         double distanceX = ballFinalX - closestX;
         double distanceY = ballFinalY - closestY;
 
-        return distanceX * distanceX
-                + distanceY * distanceY <= radius * radius;
+        boolean isColliding = distanceX * distanceX + distanceY * distanceY <= radius * radius;
+
+        if (isColliding && isScoring()) {
+            cup.setScored(true);
+            System.out.println("this cup was Scored");
+        }
+
+        return isColliding;
     }
 
     public boolean isScoring(){

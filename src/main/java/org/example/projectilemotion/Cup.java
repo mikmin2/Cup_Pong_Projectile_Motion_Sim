@@ -72,6 +72,7 @@ public class Cup extends Group {
     public  void setScored(boolean wasScored) {
         scored = wasScored;
         hitBoxes[2].setScoring(!wasScored);
+        level.cupScored();
     }
 
     public void resetScored() {

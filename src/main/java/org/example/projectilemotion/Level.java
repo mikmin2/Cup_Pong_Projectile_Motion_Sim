@@ -14,7 +14,7 @@ public class Level {
      * @return an array containing the cups for the selected level
      * @throws IllegalArgumentException if the level number is invalid
      */
-    public void createLevel(int levelNumber) {
+    public Level(int levelNumber) {
 
         cups = switch (levelNumber) {
 
@@ -77,9 +77,9 @@ public class Level {
         remainingUnscoredCups = cups.length;
         maxAttempts = switch(levelNumber) {
             case 1, 2, 3 -> 3;
-            case 4,5,6 -> 4;
-            case 7,8,9 -> 5;
-            case 10 -> 6;
+            case 4,5,6 -> 6;
+            case 7,8,9 -> 9;
+            case 10 -> 10;
             default -> 0;
         };
         attemptsRemaining = maxAttempts;
@@ -95,6 +95,10 @@ public class Level {
             cup.resetScored();
         }
         remainingUnscoredCups = cups.length;
+    }
+
+    public void cupScored() {
+        attemptsRemaining--;
     }
 
     public int getAttemptsRemaining() {

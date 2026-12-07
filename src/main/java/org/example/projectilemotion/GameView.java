@@ -14,8 +14,6 @@ import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.Rectangle;
 
-import java.util.List;
-
 
 public class GameView extends Pane {
     private final int WIDTH = 700;
@@ -62,8 +60,6 @@ public class GameView extends Pane {
         this.sceneManager = sceneManager;
 
         this.levelNumber = levelNumber;
-
-        level = new Level();
 
         setPrefSize(1000, HEIGHT);
 
@@ -115,7 +111,7 @@ public class GameView extends Pane {
      */
     private void loadLevel() {
 
-        level.createLevel(levelNumber);
+        level = new Level(levelNumber);
         angleSlider = new Slider(0, 90, 55);
         velocitySlider = new Slider(50, 300, 165);
         cups = level.getCups();
@@ -254,61 +250,33 @@ public class GameView extends Pane {
 
 
             for (HitBox hitbox : allHitBoxes) {
-
-                if (hitbox.Iscolliding(ballX, ballY, radius)) {
-
+                if (hitbox.IsColliding(ballX, ballY, radius)) {
                     if (hitbox.isScoring()) {
                             scoringEnabled = true;
-
                             collision = true;
-
-                            System.out.println("Cup scored!");
 
                             break;
                     } else {
-
                         collision = true;
-
-                        System.out.println("Ball hit cup wall!");
-
                         break;
                     }
                 }
             }
-
 
             if (!collision) {
-
                 for (Rectangle platform : platforms) {
-
-                    if (isPlatformColliding(
-                            platform,
-                            ballX,
-                            ballY,
-                            radius)) {
-
+                    if (isPlatformColliding(platform, ballX, ballY, radius)) {
                         collision = true;
-
-                        System.out.println("Ball hit platform!");
-
                         break;
                     }
                 }
             }
-
-
             if (ballY + radius >= GROUND) {
-
                 collision = true;
 
-                System.out.println("Ball hit ground!");
             }
-
-
             if (ballX - radius > WIDTH || ballX + radius < 0) {
-
                 collision = true;
-
                 System.out.println("Ball left the screen!");
             }
         }
