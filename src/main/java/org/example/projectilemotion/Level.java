@@ -86,7 +86,7 @@ public class Level {
     }
 
     public void cupScored() {
-        attemptsRemaining--;
+        remainingUnscoredCups--;
     }
 
     public int getAttemptsRemaining() {

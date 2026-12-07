@@ -46,13 +46,13 @@ public class Cup extends Group {
         hitBoxes[0] = new HitBox(
                 x, y,
                 new double[]{0, wall},
-                new double[]{10, height},
+                new double[]{10, height - 10},
                 false, this
         );
         hitBoxes[1] = new HitBox(
                 x, y,
                 new double[]{width - wall, width},
-                new double[]{10, height},
+                new double[]{10, height - 10},
                 false, this
         );
         hitBoxes[2] = new HitBox(
