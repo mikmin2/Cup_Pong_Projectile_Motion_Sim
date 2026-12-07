@@ -1,6 +1,5 @@
 package org.example.projectilemotion;
 
-import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -14,7 +13,8 @@ import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.Rectangle;
-import javafx.util.Duration;
+
+import java.util.List;
 
 
 public class GameView extends Pane {
@@ -25,7 +25,7 @@ public class GameView extends Pane {
     private final int START_X = 100;
     private final int START_Y = 500;
 
-    private Ball ball;
+    private Ball[] balls;
 
     private Cup[] cups;
     private HitBox[] allHitBoxes;
@@ -50,7 +50,7 @@ public class GameView extends Pane {
     /**
      * Constructor that initializes the gameplay screen,
      * creates the background, loads the selected level,
-     * and automatically launches the ball after one second (for now).
+     * and automatically launches the balls after one second (for now).
      *
      * @param sceneManager the class object that is responsible for switching
      *                     between game screens
@@ -77,7 +77,6 @@ public class GameView extends Pane {
 
         createControls();
 
-        createBall();
     }
 
     /**
@@ -117,9 +116,14 @@ public class GameView extends Pane {
     private void loadLevel() {
 
         level.createLevel(levelNumber);
-
+        angleSlider = new Slider(0, 90, 55);
+        velocitySlider = new Slider(50, 300, 165);
         cups = level.getCups();
         platforms = new Rectangle[cups.length];
+        balls = new Ball[level.getMaxAttempts()];
+
+
+
 
         allHitBoxes = new HitBox[cups.length * 3];
 
@@ -133,13 +137,31 @@ public class GameView extends Pane {
 
             for (HitBox hitbox : cups[i].getHitBoxes()) {
 
+
                 allHitBoxes[index] = hitbox;
 
                 index++;
             }
+
         }
 
+        velocitySlider.setShowTickLabels(true);
+        velocitySlider.setShowTickMarks(true);
+        velocitySlider.setMajorTickUnit(50);
+
+        angleSlider.setShowTickLabels(true);
+        angleSlider.setShowTickMarks(true);
+        angleSlider.setMajorTickUnit(15);
+
         getChildren().addAll(cups);
+        for (int i = 0; i < balls.length; i++) {
+            balls[i] = new Ball(START_X,START_Y);
+            balls[i].setAngle(angleSlider.getValue());
+            balls[i].setVelocity(velocitySlider.getValue());
+            balls[i].getArrow().setVisible(false);
+            getChildren().addAll(balls[i].getNodes());
+        }
+        balls[balls.length - 1].getArrow().setVisible(true);
     }
 
     /**
@@ -180,61 +202,28 @@ public class GameView extends Pane {
     }
 
     /**
-     * Creates the ball at its initial position using
-     * the velocity and launch angle selected by user
-     *
-     * Removes the previous ball and clears its animation
-     * before creating a new one.
-     */
-    private void createBall() {
-
-        Ball.getPath().stop();
-
-        Ball.getPath().getChildren().clear();
-
-        Ball.getPath().setOnFinished(null);
-
-
-        if (ball != null) {
-
-            getChildren().remove(ball.getCircle());
-        }
-
-
-        double velocity = velocitySlider.getValue();
-
-        double angle = angleSlider.getValue();
-
-        ball = new Ball(
-                START_X,
-                START_Y,
-                velocity,
-                angle
-        );
-
-        getChildren().add(ball.getCircle());
-    }
-
-    /**
-     * Calculates the ball's trajectory and checks for
+     * Calculates the balls's trajectory and checks for
      * collisions with cups, platforms, the ground,
      * and the horizontal boundaries of the screen.
      *
-     * A scoring collision is only accepted when the ball
+     * A scoring collision is only accepted when the balls
      * is moving downward through a scoring hitbox.
      *
      * The simulation stops when a collision is detected
      * or when the maximum number of simulation steps
      * has been reached.
      *
-     * Plays the calculated ball animation after completing
+     * Plays the calculated balls animation after completing
      * the trajectory calculations.
      *
      * this class is subject to change as the game controls get added
      */
     private void shoot() {
 
-        createBall();
+        Ball currentBall = balls[level.getAttemptsRemaining() -1];
+        currentBall.setAngle(angleSlider.getValue());
+        currentBall.setVelocity(velocitySlider.getValue());
+        currentBall.getArrow().setVisible(false);
 
 
         shootButton.setDisable(true);
@@ -251,17 +240,17 @@ public class GameView extends Pane {
 
         while (!collision && steps < 200) {
 
-            double previousY = ball.getSimY();
+            double previousY = currentBall.getSimY();
 
-            ball.nextPosition();
+            currentBall.nextPosition();
 
             steps++;
 
-            double ballX = ball.getSimX();
+            double ballX = currentBall.getSimX();
 
-            double ballY = ball.getSimY();
+            double ballY = currentBall.getSimY();
 
-            double radius = ball.getCircle().getRadius();
+            double radius = currentBall.getCircle().getRadius();
 
 
             for (HitBox hitbox : allHitBoxes) {
@@ -269,9 +258,6 @@ public class GameView extends Pane {
                 if (hitbox.Iscolliding(ballX, ballY, radius)) {
 
                     if (hitbox.isScoring()) {
-
-                        if (ballY > previousY) {
-
                             scoringEnabled = true;
 
                             collision = true;
@@ -279,8 +265,6 @@ public class GameView extends Pane {
                             System.out.println("Cup scored!");
 
                             break;
-                        }
-
                     } else {
 
                         collision = true;
@@ -334,7 +318,7 @@ public class GameView extends Pane {
         );
 
 
-        Ball.getPath().setOnFinished(e -> {
+        currentBall.getPath().setOnFinished(e -> {
 
             shootButton.setDisable(false);
 
@@ -343,22 +327,29 @@ public class GameView extends Pane {
             velocitySlider.setDisable(false);
         });
 
-        ball.play();
+        currentBall.play();
+        if (level.attemptMade()) {
+            // add ending screen
+        } else {
+            balls[level.getAttemptsRemaining() -1].setVelocity(velocitySlider.getValue());
+            balls[level.getAttemptsRemaining() -1].setAngle(angleSlider.getValue());
+            balls[level.getAttemptsRemaining() -1].getArrow().setVisible(true);
+        }
     }
 
     /**
-     * Determines whether the ball is colliding
+     * Determines whether the balls is colliding
      * with the platform.
      *
      * Finds the closest point on the platform to the
-     * center of the ball and compares the squared distance
+     * center of the balls and compares the squared distance
      * between these points to the squared radius.
      *
      * @param platform the platform being checked
-     * @param ballX the horizontal position of the ball's center
-     * @param ballY the vertical position of the ball's center
-     * @param radius the radius of the ball
-     * @return true if the ball touches or overlaps the platform,
+     * @param ballX the horizontal position of the balls's center
+     * @param ballY the vertical position of the balls's center
+     * @param radius the radius of the balls
+     * @return true if the balls touches or overlaps the platform,
      *         otherwise false
      */
     private boolean isPlatformColliding(
@@ -450,18 +441,12 @@ public class GameView extends Pane {
                         "-fx-font-size: 16px;"
         );
 
-        angleSlider = new Slider(0, 90, 55);
 
-        angleSlider.setShowTickLabels(true);
-
-        angleSlider.setShowTickMarks(true);
-
-        angleSlider.setMajorTickUnit(15);
 
 
         angleSlider.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
-
+                    balls[level.getAttemptsRemaining() - 1].setAngle((double)newValue);
                     angleLabel.setText(
                             String.format(
                                     "Launch Angle: %.1f°",
@@ -479,18 +464,9 @@ public class GameView extends Pane {
                         "-fx-font-size: 16px;"
         );
 
-        velocitySlider = new Slider(50, 300, 165);
-
-        velocitySlider.setShowTickLabels(true);
-
-        velocitySlider.setShowTickMarks(true);
-
-        velocitySlider.setMajorTickUnit(50);
-
-
         velocitySlider.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
-
+                    balls[level.getAttemptsRemaining() -1].setVelocity((double)newValue);
                     velocityLabel.setText(
                             String.format(
                                     "Initial Velocity: %.1f",

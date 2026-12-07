@@ -3,7 +3,11 @@ package org.example.projectilemotion;
 import javafx.animation.Interpolator;
 import javafx.animation.SequentialTransition;
 import javafx.animation.TranslateTransition;
+import javafx.scene.Group;
+import javafx.scene.Node;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Line;
+import javafx.scene.transform.Rotate;
 import javafx.util.Duration;
 
 public class Ball {
@@ -26,11 +30,13 @@ public class Ball {
     // the gravity value of the simulation, feel free to adjust to your liking
     private final static double YAccel = 98;
     // the grouping of transition animations, which plays them in order when .play() is called
-    private static SequentialTransition path = new SequentialTransition();
+    private SequentialTransition path = new SequentialTransition();
     // internal value for calculations, this is the current final  X position of the ball at the end of the animation
     private double simX;
     // ditto for Y
     private double simY;
+    private Group arrow;
+
 
     // primary constructor, likely the one that will be used in the actually simulation as velocity and angle are set
     public Ball(int startingX, int startingY) {
@@ -48,6 +54,10 @@ public class Ball {
         // default final position is the same as starting
         this.simX = startingX;
         this.simY = startingY;
+        Line bodyLine = new Line(startingX, startingY, startingX, startingY + (velocity / 10));
+        Line arrowLine1 = new Line(startingX,startingY + velocity, startingX - 10, startingY + velocity - 10);
+        Line arrowLine2 = new Line(startingX,startingY + velocity, startingX + 10, startingY + velocity - 10);
+        arrow = new Group(bodyLine,arrowLine1,arrowLine2);
     }
 
     // secondary constructor, mostly used for testing
@@ -63,6 +73,10 @@ public class Ball {
         this.isOverlapping = false;
         this.simX = startingX;
         this.simY = startingY;
+        Line bodyLine = new Line(startingX, startingY, startingX, (startingY + (velocity / 2)));
+        Line arrowLine1 = new Line(startingX,startingY - (velocity / 2), startingX - 5, (startingY - (velocity / 2) + 5) );
+        Line arrowLine2 = new Line(startingX,startingY - (velocity / 2), startingX + 5, (startingY - (velocity / 2) + 5) );
+        arrow = new Group(bodyLine,arrowLine1,arrowLine2);
     }
 
     // method used for that the sliders can change the velocity of the ball,
@@ -73,6 +87,16 @@ public class Ball {
         this.XVelocity = velocity * Math.cos(Math.toRadians(angle));
         // this is negative as within java the positive Y axis is pointing down, so i reverse it to match the standard quadrant used in most mathematics
         this.YVelocity = -velocity * Math.sin(Math.toRadians(angle));
+
+        // changing visual arrow length
+        Line bodyline = (Line) arrow.getChildren().getFirst();
+        bodyline.setEndY(startingY - (velocity / 2));
+        Line arrowLine1 = (Line) arrow.getChildren().get(1);
+        arrowLine1.setEndY((startingY - (velocity / 2) + 5));
+        arrowLine1.setStartY(startingY - (velocity / 2));
+        Line arrowLine2 = (Line) arrow.getChildren().get(2);
+        arrowLine2.setEndY((startingY - (velocity / 2) + 5));
+        arrowLine2.setStartY(startingY - (velocity / 2));
     }
 
     // ditto for angle
@@ -95,6 +119,11 @@ public class Ball {
         this.XVelocity = velocity * Math.cos(Math.toRadians(angle));
         // ditto from line 74
         this.YVelocity = -velocity * Math.sin(Math.toRadians(angle));
+
+        // rotating visual line
+        Rotate rotate = new Rotate(90 - angle, startingX,startingY);
+        arrow.getTransforms().clear();
+        arrow.getTransforms().add(rotate);
     }
 
     // this is the big breadwinner method, that generates the next step of the animation when run
@@ -166,7 +195,7 @@ public class Ball {
         return isOverlapping;
     }
 
-    public static SequentialTransition getPath() {
+    public SequentialTransition getPath() {
         return path;
     }
 
@@ -182,5 +211,11 @@ public class Ball {
         return circle;
     }
 
+    public Node[] getNodes() {
+        return new Node[]{circle,arrow};
+    }
 
+    public Group getArrow() {
+        return arrow;
+    }
 }

@@ -4,7 +4,7 @@ public class Level {
     private int remainingUnscoredCups;
     private Cup[] cups;
     private int attemptsRemaining;
-    private static int maxAttempts;
+    private int maxAttempts;
     /**
      * Creates the cups required for the selected level.
      * Each level contains a predefined number of cups
@@ -127,7 +127,7 @@ public class Level {
         return names[levelNumber - 1];
     }
 
-    public static int getMaxAttempts() {
+    public  int getMaxAttempts() {
         return maxAttempts;
     }
 

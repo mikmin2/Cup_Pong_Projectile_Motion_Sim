@@ -34,9 +34,6 @@ public class SceneManager {
      * @param root the root container of the new scene
      */
     public void changeScene(Parent root) {
-        Ball.getPath().stop();
-        Ball.getPath().getChildren().clear();
-        Ball.getPath().setOnFinished(null);
 
         Scene scene = new Scene(root, 1000, 800);
 
