@@ -127,9 +127,8 @@ public class Level {
         return remainingUnscoredCups;
     }
 
-    public boolean attemptMade(){
+    public void attemptMade(){
         attemptsRemaining--;
-        return attemptsRemaining == 0;
     }
 
     public Cup[] getCups() {

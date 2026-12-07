@@ -259,11 +259,15 @@ public class GameView extends Pane {
         }
 
         currentBall.play();
+        level.attemptMade();
 
         currentBall.getPath().setOnFinished(e -> {
-            if (level.attemptMade() || level.getRemainingUnscoredCups() == 0) {
+            if (level.getAttemptsRemaining() == 0 || level.getRemainingUnscoredCups() == 0) {
                 // add ending screen
 
+                shootButton.setDisable(true);
+                angleSlider.setDisable(true);
+                velocitySlider.setDisable(true);
             } else {
                 shootButton.setDisable(false);
                 angleSlider.setDisable(false);
