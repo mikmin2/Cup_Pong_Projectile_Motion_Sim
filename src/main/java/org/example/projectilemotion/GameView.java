@@ -223,36 +223,24 @@ public class GameView extends Pane {
 
 
         shootButton.setDisable(true);
-
         angleSlider.setDisable(true);
-
         velocitySlider.setDisable(true);
 
         boolean collision = false;
 
-        boolean scoringEnabled = false;
-
         int steps = 0;
 
         while (!collision && steps < 200) {
-
-            double previousY = currentBall.getSimY();
-
             currentBall.nextPosition();
-
             steps++;
 
             double ballX = currentBall.getSimX();
-
             double ballY = currentBall.getSimY();
-
             double radius = currentBall.getCircle().getRadius();
-
 
             for (HitBox hitbox : allHitBoxes) {
                 if (hitbox.IsColliding(ballX, ballY, radius)) {
                     if (hitbox.isScoring()) {
-                            scoringEnabled = true;
                             collision = true;
 
                             break;
@@ -281,30 +269,27 @@ public class GameView extends Pane {
             }
         }
 
-        System.out.println(
-                "Scoring enabled: " + scoringEnabled
-        );
-
+        currentBall.play();
 
         currentBall.getPath().setOnFinished(e -> {
+            if (level.attemptMade() || level.getRemainingUnscoredCups() == 0) {
+                // add ending screen
 
-            shootButton.setDisable(false);
+            } else {
+                shootButton.setDisable(false);
+                angleSlider.setDisable(false);
+                velocitySlider.setDisable(false);
 
-            angleSlider.setDisable(false);
-
-            velocitySlider.setDisable(false);
+                // enabling the next ball
+                balls[level.getAttemptsRemaining() -1].setVelocity(velocitySlider.getValue());
+                balls[level.getAttemptsRemaining() -1].setAngle(angleSlider.getValue());
+                balls[level.getAttemptsRemaining() -1].getArrow().setVisible(true);
+            }
 
             currentBall.getPathVisualizer().setVisible(true);
         });
 
-        currentBall.play();
-        if (level.attemptMade()) {
-            // add ending screen
-        } else {
-            balls[level.getAttemptsRemaining() -1].setVelocity(velocitySlider.getValue());
-            balls[level.getAttemptsRemaining() -1].setAngle(angleSlider.getValue());
-            balls[level.getAttemptsRemaining() -1].getArrow().setVisible(true);
-        }
+
     }
 
     /**
