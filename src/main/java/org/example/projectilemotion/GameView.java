@@ -325,6 +325,8 @@ public class GameView extends Pane {
             angleSlider.setDisable(false);
 
             velocitySlider.setDisable(false);
+
+            currentBall.getPathVisualizer().setVisible(true);
         });
 
         currentBall.play();

@@ -5,6 +5,7 @@ import javafx.animation.SequentialTransition;
 import javafx.animation.TranslateTransition;
 import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
 import javafx.scene.transform.Rotate;
@@ -36,6 +37,8 @@ public class Ball {
     // ditto for Y
     private double simY;
     private Group arrow;
+    private Group pathVisualizer;
+    private static int pathVisualizerCounter;
 
 
     // primary constructor, likely the one that will be used in the actually simulation as velocity and angle are set
@@ -58,6 +61,8 @@ public class Ball {
         Line arrowLine1 = new Line(startingX,startingY + velocity, startingX - 10, startingY + velocity - 10);
         Line arrowLine2 = new Line(startingX,startingY + velocity, startingX + 10, startingY + velocity - 10);
         arrow = new Group(bodyLine,arrowLine1,arrowLine2);
+        this.pathVisualizer = new Group();
+        pathVisualizer.setVisible(false);
     }
 
     // secondary constructor, mostly used for testing
@@ -77,6 +82,8 @@ public class Ball {
         Line arrowLine1 = new Line(startingX,startingY - (velocity / 2), startingX - 5, (startingY - (velocity / 2) + 5) );
         Line arrowLine2 = new Line(startingX,startingY - (velocity / 2), startingX + 5, (startingY - (velocity / 2) + 5) );
         arrow = new Group(bodyLine,arrowLine1,arrowLine2);
+        this.pathVisualizer = new Group();
+        pathVisualizer.setVisible(false);
     }
 
     // method used for that the sliders can change the velocity of the ball,
@@ -154,6 +161,13 @@ public class Ball {
         YVelocity = finalYVelocity;
         simY = finalY;
         simX = finalX;
+
+        pathVisualizerCounter++;
+        if (pathVisualizerCounter % 2 == 0) {
+            Circle pathDot = new Circle(finalX,finalY,2);
+            pathDot.setFill(Color.LIGHTBLUE);
+            pathVisualizer.getChildren().add(pathDot);
+        }
     }
 
     // plays the sequential animation (path)
@@ -212,10 +226,14 @@ public class Ball {
     }
 
     public Node[] getNodes() {
-        return new Node[]{circle,arrow};
+        return new Node[]{arrow,pathVisualizer,circle};
     }
 
     public Group getArrow() {
         return arrow;
+    }
+
+    public Group getPathVisualizer() {
+        return pathVisualizer;
     }
 }
