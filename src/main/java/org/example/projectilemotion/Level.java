@@ -3,7 +3,8 @@ package org.example.projectilemotion;
 public class Level {
     private int remainingUnscoredCups;
     private Cup[] cups;
-
+    private int attemptsRemaining;
+    private static int maxAttempts;
     
 
     /**
@@ -76,45 +77,55 @@ public class Level {
             );
         };
         remainingUnscoredCups = cups.length;
+        maxAttempts = switch(levelNumber) {
+            case 1, 2, 3 -> 3;
+            case 4,5,6 -> 4;
+            case 7,8,9 -> 5;
+            case 10 -> 6;
+            default -> 0;
+        };
+        attemptsRemaining = maxAttempts;
     }
 
     /**
-     * decreases the scored value by one
+     * decreases the scored value by one, eventually will also detect if a level has been won
      */
     public void cupWasScored() {
         if (this.remainingUnscoredCups > 0) {
             this.remainingUnscoredCups = this.remainingUnscoredCups - 1;
         }
+        if (this.remainingUnscoredCups == 0) {
+            System.out.println("you won!!!!");
+        }
     }
 
     /**
-     * Determines the maximum number of remainingUnscoredCups allowed
-     * for the selected level.
-     *
-     * The number of remainingUnscoredCups increases as the number
-     * of cups increases throughout the game.
-     *
-     * @param levelNumber the selected level number from 1 to 10
-     * @return the maximum number of remainingUnscoredCups allowed
-     * @throws IllegalArgumentException if the level number is invalid
+     * resets the levels state to its initial state
      */
-    public int getMaxAttempts(int levelNumber) {
-
-        if (levelNumber < 1 || levelNumber > 10) {
-
-            throw new IllegalArgumentException(
-                    "Invalid level number"
-            );
+    public void resetLevel(){
+        attemptsRemaining = maxAttempts;
+        // runs a method in all the children cups to reset their scoring status and re-enable their scoring hitbox
+        for (Cup cup : cups) {
+            cup.resetScored();
         }
-        if (levelNumber <= 3) {
-            return 3;
-        } else if (levelNumber <= 6) {
-            return 4;
-        } else if (levelNumber <= 9) {
-            return 5;
-        } else {
-            return 6;
-        }
+        remainingUnscoredCups = cups.length;
+    }
+
+    public int getAttemptsRemaining() {
+        return attemptsRemaining;
+    }
+
+    public static int getMaxAttempts() {
+        return maxAttempts;
+    }
+
+    /**
+     * ran when a ball is shot, lowers the remaining attempt count and if there are no attempts remaining, returns true in order to trigger a separate game over method
+     * @return if there are no attempts remaining
+     */
+    public boolean attemptMade(){
+        attemptsRemaining--;
+        return attemptsRemaining == 0;
     }
 
     /**

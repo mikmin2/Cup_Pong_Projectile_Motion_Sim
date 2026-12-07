@@ -42,6 +42,8 @@ public class HitBox {
         double distanceY = ballFinalY - closestY;
 
         boolean isColliding = distanceX * distanceX + distanceY * distanceY <= radius * radius;
+
+        // if the hitbox was a scoring hitbox, it triggers the wasScored method in its parent cup to process the cup as scored
         if (isColliding && this.scoring) {
             cup.wasScored();
         }
