@@ -41,6 +41,10 @@ public class GameView extends Pane {
 
     private SceneManager sceneManager;
 
+    Label attemptLabel = new Label();
+
+    Label remainingCupsLabel = new Label();
+
     /**
      * Constructor that initializes the gameplay screen,
      * creates the background, loads the selected level,
@@ -113,8 +117,19 @@ public class GameView extends Pane {
         cups = level.getCups();
         platforms = new Rectangle[cups.length];
         balls = new Ball[level.getMaxAttempts()];
+        attemptLabel.setText(String.format("%d attempts remaining",level.getAttemptsRemaining()));
+        remainingCupsLabel.setText(String.format("%d cups remaining", level.getRemainingUnscoredCups()));
 
         allHitBoxes = new HitBox[cups.length * 3];
+
+        attemptLabel.setStyle(
+                "-fx-font-size: 16px;" +
+                        "-fx-text-fill: white;"
+        );
+        remainingCupsLabel.setStyle(
+                "-fx-font-size: 16px;" +
+                        "-fx-text-fill: white;"
+        );
 
         int index = 0;
 
@@ -260,6 +275,8 @@ public class GameView extends Pane {
 
         currentBall.play();
         level.attemptMade();
+        attemptLabel.setText(String.format("%d attempts remaining",level.getAttemptsRemaining()));
+
 
         currentBall.getPath().setOnFinished(e -> {
             if (level.getAttemptsRemaining() == 0 || level.getRemainingUnscoredCups() == 0) {
@@ -279,11 +296,12 @@ public class GameView extends Pane {
                 balls[level.getAttemptsRemaining() -1].getArrow().setVisible(true);
             }
 
+            remainingCupsLabel.setText(String.format("%d cups remaining", level.getRemainingUnscoredCups()));
             currentBall.getPathVisualizer().setVisible(true);
         });
     }
-
     /**
+
      * Determines whether the balls is colliding
      * with the platform.
      *
@@ -402,6 +420,8 @@ public class GameView extends Pane {
                 }
         );
 
+
+
         shootButton = new Button("SHOOT");
         shootButton.setPrefSize(240, 45);
         shootButton.setStyle(
@@ -436,6 +456,8 @@ public class GameView extends Pane {
                 angleSlider,
                 velocityLabel,
                 velocitySlider,
+                attemptLabel,
+                remainingCupsLabel,
                 shootButton,
                 mainMenuButton
         );
