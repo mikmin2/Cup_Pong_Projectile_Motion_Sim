@@ -1,7 +1,14 @@
 package org.example.projectilemotion;
 
 import javafx.animation.PauseTransition;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
@@ -28,6 +35,18 @@ public class GameView extends Pane {
 
     private int levelNumber;
 
+    private Slider angleSlider;
+    private Slider velocitySlider;
+
+    private Button shootButton;
+    private Button mainMenuButton;
+
+    private SceneManager sceneManager;
+
+
+
+
+
     /**
      * Constructor that initializes the gameplay screen,
      * creates the background, loads the selected level,
@@ -40,26 +59,25 @@ public class GameView extends Pane {
     public GameView(SceneManager sceneManager,
                     int levelNumber) {
 
+        this.sceneManager = sceneManager;
+
         this.levelNumber = levelNumber;
 
         level = new Level();
 
-        setPrefSize(WIDTH, HEIGHT);
+        setPrefSize(1000, HEIGHT);
 
-        setClip(new Rectangle(WIDTH, HEIGHT));
+        setClip(new Rectangle(1000, HEIGHT));
 
         createBackground();
 
         loadLevel();
 
+        createTopBar();
+
+        createControls();
+
         createBall();
-
-        PauseTransition delay =
-                new PauseTransition(Duration.seconds(1));
-
-        delay.setOnFinished(e -> shoot());
-
-        delay.play();
     }
 
     /**
@@ -98,8 +116,9 @@ public class GameView extends Pane {
      */
     private void loadLevel() {
 
-        cups = level.createLevel(levelNumber);
+        level.createLevel(levelNumber);
 
+        cups = level.getCups();
         platforms = new Rectangle[cups.length];
 
         allHitBoxes = new HitBox[cups.length * 3];
@@ -161,11 +180,11 @@ public class GameView extends Pane {
     }
 
     /**
-     * Creates the ball at its initial position with a
-     * predefined launch velocity and angle.
+     * Creates the ball at its initial position using
+     * the velocity and launch angle selected by user
      *
-     * Clears any previous animation from the ball's
-     * shared animation path before creating a new ball.
+     * Removes the previous ball and clears its animation
+     * before creating a new one.
      */
     private void createBall() {
 
@@ -175,7 +194,23 @@ public class GameView extends Pane {
 
         Ball.getPath().setOnFinished(null);
 
-        ball = new Ball(START_X, START_Y, 165, 55);
+
+        if (ball != null) {
+
+            getChildren().remove(ball.getCircle());
+        }
+
+
+        double velocity = velocitySlider.getValue();
+
+        double angle = angleSlider.getValue();
+
+        ball = new Ball(
+                START_X,
+                START_Y,
+                velocity,
+                angle
+        );
 
         getChildren().add(ball.getCircle());
     }
@@ -199,6 +234,15 @@ public class GameView extends Pane {
      */
     private void shoot() {
 
+        createBall();
+
+
+        shootButton.setDisable(true);
+
+        angleSlider.setDisable(true);
+
+        velocitySlider.setDisable(true);
+
         boolean collision = false;
 
         boolean scoringEnabled = false;
@@ -218,6 +262,7 @@ public class GameView extends Pane {
             double ballY = ball.getSimY();
 
             double radius = ball.getCircle().getRadius();
+
 
             for (HitBox hitbox : allHitBoxes) {
 
@@ -248,7 +293,6 @@ public class GameView extends Pane {
             }
 
 
-
             if (!collision) {
 
                 for (Rectangle platform : platforms) {
@@ -267,12 +311,16 @@ public class GameView extends Pane {
                     }
                 }
             }
+
+
             if (ballY + radius >= GROUND) {
 
                 collision = true;
 
                 System.out.println("Ball hit ground!");
             }
+
+
             if (ballX - radius > WIDTH || ballX + radius < 0) {
 
                 collision = true;
@@ -284,6 +332,16 @@ public class GameView extends Pane {
         System.out.println(
                 "Scoring enabled: " + scoringEnabled
         );
+
+
+        Ball.getPath().setOnFinished(e -> {
+
+            shootButton.setDisable(false);
+
+            angleSlider.setDisable(false);
+
+            velocitySlider.setDisable(false);
+        });
 
         ball.play();
     }
@@ -327,5 +385,171 @@ public class GameView extends Pane {
 
         return distanceX * distanceX + distanceY * distanceY <= radius * radius;
     }
+
+    /**
+     * Creates the top bar displaying the current
+     * level number and level name.
+     */
+    private void createTopBar() {
+
+        Label levelLabel = new Label(
+                "LEVEL " + levelNumber
+        );
+
+        levelLabel.setStyle(
+                "-fx-font-size: 20px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: white;"
+        );
+
+        Label levelName = new Label(
+                level.getLevelName(levelNumber)
+        );
+
+        levelName.setStyle(
+                "-fx-font-size: 16px;" +
+                        "-fx-text-fill: white;"
+        );
+
+        HBox topBar = new HBox(20);
+
+        topBar.setAlignment(Pos.CENTER);
+
+        topBar.setPrefWidth(WIDTH);
+
+        topBar.setLayoutY(15);
+
+        topBar.getChildren().addAll(
+                levelLabel,
+                levelName
+        );
+
+        getChildren().add(topBar);
+    }
+
+    /**
+     * Creates the gameplay control panel containing
+     * the launch angle slider, initial velocity slider,
+     * shoot button and main menu button.
+     */
+    private void createControls() {
+
+        Label controlsTitle = new Label("GAME CONTROLS");
+
+        controlsTitle.setStyle(
+                "-fx-font-size: 24px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: white;"
+        );
+
+
+        Label angleLabel = new Label("Launch Angle: 55°");
+
+        angleLabel.setStyle(
+                "-fx-text-fill: white;" +
+                        "-fx-font-size: 16px;"
+        );
+
+        angleSlider = new Slider(0, 90, 55);
+
+        angleSlider.setShowTickLabels(true);
+
+        angleSlider.setShowTickMarks(true);
+
+        angleSlider.setMajorTickUnit(15);
+
+
+        angleSlider.valueProperty().addListener(
+                (observable, oldValue, newValue) -> {
+
+                    angleLabel.setText(
+                            String.format(
+                                    "Launch Angle: %.1f°",
+                                    newValue.doubleValue()
+                            )
+                    );
+                }
+        );
+
+
+        Label velocityLabel = new Label("Initial Velocity: 165");
+
+        velocityLabel.setStyle(
+                "-fx-text-fill: white;" +
+                        "-fx-font-size: 16px;"
+        );
+
+        velocitySlider = new Slider(50, 300, 165);
+
+        velocitySlider.setShowTickLabels(true);
+
+        velocitySlider.setShowTickMarks(true);
+
+        velocitySlider.setMajorTickUnit(50);
+
+
+        velocitySlider.valueProperty().addListener(
+                (observable, oldValue, newValue) -> {
+
+                    velocityLabel.setText(
+                            String.format(
+                                    "Initial Velocity: %.1f",
+                                    newValue.doubleValue()
+                            )
+                    );
+                }
+        );
+
+
+        shootButton = new Button("SHOOT");
+
+        shootButton.setPrefSize(240, 45);
+
+        shootButton.setStyle(
+                "-fx-background-color: crimson;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 18px;" +
+                        "-fx-font-weight: bold;"
+        );
+
+        shootButton.setOnAction(e -> shoot());
+
+
+        mainMenuButton = new Button("MAIN MENU");
+
+        mainMenuButton.setPrefSize(240, 45);
+
+        mainMenuButton.setOnAction(e ->
+                sceneManager.showStartMenu());
+
+
+        VBox controls = new VBox(20);
+
+        controls.setAlignment(Pos.CENTER);
+
+        controls.setPadding(new Insets(20));
+
+        controls.setPrefSize(300, HEIGHT);
+
+        controls.setLayoutX(WIDTH);
+
+        controls.setStyle(
+                "-fx-background-color: #202824;"
+        );
+
+        controls.getChildren().addAll(
+                controlsTitle,
+                angleLabel,
+                angleSlider,
+                velocityLabel,
+                velocitySlider,
+                shootButton,
+                mainMenuButton
+        );
+
+        getChildren().add(controls);
+    }
+
+
 
 }

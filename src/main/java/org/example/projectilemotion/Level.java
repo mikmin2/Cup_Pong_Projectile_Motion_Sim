@@ -1,7 +1,10 @@
 package org.example.projectilemotion;
 
 public class Level {
-
+    private int remainingUnscoredCups;
+    private Cup[] cups;
+    private int attemptsRemaining;
+    private static int maxAttempts;
     /**
      * Creates the cups required for the selected level.
      * Each level contains a predefined number of cups
@@ -11,107 +14,91 @@ public class Level {
      * @return an array containing the cups for the selected level
      * @throws IllegalArgumentException if the level number is invalid
      */
-    public Cup[] createLevel(int levelNumber) {
+    public void createLevel(int levelNumber) {
 
-        switch (levelNumber) {
+        cups = switch (levelNumber) {
 
-            case 1:
-                return new Cup[]{
-                        new Cup(380, 400)
-                };
+            case 1 -> new Cup[]{
+                    new Cup(380, 400, this)
+            };
 
-            case 2:
-                return new Cup[]{
-                        new Cup(570, 400)
-                };
+            case 2 -> new Cup[]{
+                    new Cup(570, 400, this)
+            };
 
-            case 3:
-                return new Cup[]{
-                        new Cup(450, 260)
-                };
+            case 3 -> new Cup[]{
+                    new Cup(450, 260, this)
+            };
 
-            case 4:
-                return new Cup[]{
-                        new Cup(350, 400),
-                        new Cup(550, 400)
-                };
+            case 4 -> new Cup[]{
+                    new Cup(350, 400, this),
+                    new Cup(550, 400, this)
+            };
 
-            case 5:
-                return new Cup[]{
-                        new Cup(340, 440),
-                        new Cup(540, 300)
-                };
+            case 5 -> new Cup[]{
+                    new Cup(340, 440, this),
+                    new Cup(540, 300, this)
+            };
 
-            case 6:
-                return new Cup[]{
-                        new Cup(340, 300),
-                        new Cup(540, 440)
-                };
+            case 6 -> new Cup[]{
+                    new Cup(340, 300, this),
+                    new Cup(540, 440, this)
+            };
 
-            case 7:
-                return new Cup[]{
-                        new Cup(300, 440),
-                        new Cup(440, 440),
-                        new Cup(580, 440)
-                };
+            case 7 -> new Cup[]{
+                    new Cup(300, 440, this),
+                    new Cup(440, 440, this),
+                    new Cup(580, 440, this)
+            };
 
-            case 8:
-                return new Cup[]{
-                        new Cup(300, 440),
-                        new Cup(440, 330),
-                        new Cup(580, 220)
-                };
+            case 8 -> new Cup[]{
+                    new Cup(300, 440, this),
+                    new Cup(440, 330, this),
+                    new Cup(580, 220, this)
+            };
 
-            case 9:
-                return new Cup[]{
-                        new Cup(300, 250),
-                        new Cup(440, 440),
-                        new Cup(580, 250)
-                };
+            case 9 -> new Cup[]{
+                    new Cup(300, 250, this),
+                    new Cup(440, 440, this),
+                    new Cup(580, 250, this)
+            };
 
-            case 10:
-                return new Cup[]{
-                        new Cup(220, 450),
-                        new Cup(340, 320),
-                        new Cup(460, 400),
-                        new Cup(580, 200)
-                };
+            case 10 -> new Cup[]{
+                    new Cup(220, 450, this),
+                    new Cup(340, 320, this),
+                    new Cup(460, 400, this),
+                    new Cup(580, 200, this)
+            };
 
-            default:
-                throw new IllegalArgumentException(
-                        "Invalid level number"
-                );
-        }
+            default -> throw new IllegalArgumentException(
+                    "Invalid level number"
+            );
+        };
+        remainingUnscoredCups = cups.length;
+        maxAttempts = switch(levelNumber) {
+            case 1, 2, 3 -> 3;
+            case 4,5,6 -> 4;
+            case 7,8,9 -> 5;
+            case 10 -> 6;
+            default -> 0;
+        };
+        attemptsRemaining = maxAttempts;
     }
 
     /**
-     * Determines the maximum number of attempts allowed
-     * for the selected level.
-     *
-     * The number of attempts increases as the number
-     * of cups increases throughout the game.
-     *
-     * @param levelNumber the selected level number from 1 to 10
-     * @return the maximum number of attempts allowed
-     * @throws IllegalArgumentException if the level number is invalid
+     * resets the levels state to its initial state
      */
-    public int getMaxAttempts(int levelNumber) {
-
-        if (levelNumber < 1 || levelNumber > 10) {
-
-            throw new IllegalArgumentException(
-                    "Invalid level number"
-            );
+    public void resetLevel(){
+        attemptsRemaining = maxAttempts;
+        // runs a method in all the children cups to reset their scoring status and re-enable their scoring hitbox
+        for (Cup cup : cups) {
+            cup.resetScored();
         }
-        if (levelNumber <= 3) {
-            return 3;
-        } else if (levelNumber <= 6) {
-            return 4;
-        } else if (levelNumber <= 9) {
-            return 5;
-        } else {
-            return 6;
-        }
+        remainingUnscoredCups = cups.length;
+    }
+
+    public int getAttemptsRemaining() {
+        return attemptsRemaining;
     }
 
     /**
@@ -138,5 +125,22 @@ public class Level {
         };
 
         return names[levelNumber - 1];
+    }
+
+    public static int getMaxAttempts() {
+        return maxAttempts;
+    }
+
+    public int getRemainingUnscoredCups() {
+        return remainingUnscoredCups;
+    }
+
+    public boolean attemptMade(){
+        attemptsRemaining--;
+        return attemptsRemaining == 0;
+    }
+
+    public Cup[] getCups() {
+        return cups;
     }
 }

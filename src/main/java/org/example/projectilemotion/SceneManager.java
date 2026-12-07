@@ -133,7 +133,7 @@ public class SceneManager {
 
         GameView gameView = new GameView(this, levelNumber);
 
-        Scene scene = new Scene(gameView, 700, 700);
+        Scene scene = new Scene(gameView, 1000, 700);
 
         stage.setScene(scene);
     }

@@ -49,6 +49,11 @@ public class HitBox {
         return scoring;
     }
 
+    public void setScoring(boolean scoring) {
+        this.scoring = scoring;
+    }
+
+
     public Cup getCup() {
         return cup;
     }

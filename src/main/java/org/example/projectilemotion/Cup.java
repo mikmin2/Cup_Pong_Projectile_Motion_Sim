@@ -13,8 +13,11 @@ public class Cup extends Group {
 
 
     private HitBox[] hitBoxes;
+    private boolean scored = false;
+    private Level level;
 
-    public Cup (double x, double y){
+    public Cup (double x, double y, Level level){
+        this.level = level;
         setLayoutX(x);
         setLayoutY(y);
 
@@ -40,7 +43,7 @@ public class Cup extends Group {
 
         hitBoxes = new HitBox[3];
 
-        // Left wall
+
         hitBoxes[0] = new HitBox(
                 x, y,
                 new double[]{0, wall},
@@ -48,7 +51,7 @@ public class Cup extends Group {
                 false, this
         );
 
-        // Right wall
+
         hitBoxes[1] = new HitBox(
                 x, y,
                 new double[]{width - wall, width},
@@ -56,7 +59,7 @@ public class Cup extends Group {
                 false, this
         );
 
-        // Scoring area inside the cup
+
         hitBoxes[2] = new HitBox(
                 x, y,
                 new double[]{wall + 10, width - wall - 10},
@@ -64,6 +67,16 @@ public class Cup extends Group {
                 true, this
         );
 
+    }
+
+    public  void setScored(boolean wasScored) {
+        scored = wasScored;
+        hitBoxes[2].setScoring(!wasScored);
+    }
+
+    public void resetScored() {
+        scored = false;
+        hitBoxes[2].setScoring(true);
     }
 
     public HitBox[] getHitBoxes() {
