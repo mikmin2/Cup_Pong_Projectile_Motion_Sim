@@ -1,6 +1,10 @@
 package org.example.projectilemotion;
 
 public class Level {
+    private int score;
+    private Cup[] cups;
+
+    
 
     /**
      * Creates the cups required for the selected level.
@@ -11,78 +15,81 @@ public class Level {
      * @return an array containing the cups for the selected level
      * @throws IllegalArgumentException if the level number is invalid
      */
-    public Cup[] createLevel(int levelNumber) {
+    public void createLevel(int levelNumber) {
 
-        switch (levelNumber) {
+        cups = switch (levelNumber) {
 
             case 1:
-                return new Cup[]{
-                        new Cup(380, 400)
+                yield new Cup[]{
+                        new Cup(380, 400,this)
                 };
 
             case 2:
-                return new Cup[]{
-                        new Cup(570, 400)
+                yield new Cup[]{
+                        new Cup(570, 400,this)
                 };
 
             case 3:
-                return new Cup[]{
-                        new Cup(450, 260)
+                yield new Cup[]{
+                        new Cup(450, 260,this)
                 };
 
             case 4:
-                return new Cup[]{
-                        new Cup(350, 400),
-                        new Cup(550, 400)
+                yield new Cup[]{
+                        new Cup(350, 400,this),
+                        new Cup(550, 400,this)
                 };
 
             case 5:
-                return new Cup[]{
-                        new Cup(340, 440),
-                        new Cup(540, 300)
+                yield new Cup[]{
+                        new Cup(340, 440,this),
+                        new Cup(540, 300,this)
                 };
 
             case 6:
-                return new Cup[]{
-                        new Cup(340, 300),
-                        new Cup(540, 440)
+                yield  new Cup[]{
+                        new Cup(340, 300,this),
+                        new Cup(540, 440,this)
                 };
 
             case 7:
-                return new Cup[]{
-                        new Cup(300, 440),
-                        new Cup(440, 440),
-                        new Cup(580, 440)
+                yield new Cup[]{
+                        new Cup(300, 440,this),
+                        new Cup(440, 440,this),
+                        new Cup(580, 440,this)
                 };
 
             case 8:
-                return new Cup[]{
-                        new Cup(300, 440),
-                        new Cup(440, 330),
-                        new Cup(580, 220)
+                yield new Cup[]{
+                        new Cup(300, 440,this),
+                        new Cup(440, 330,this),
+                        new Cup(580, 220,this)
                 };
 
             case 9:
-                return new Cup[]{
-                        new Cup(300, 250),
-                        new Cup(440, 440),
-                        new Cup(580, 250)
+                yield new Cup[]{
+                        new Cup(300, 250,this),
+                        new Cup(440, 440,this),
+                        new Cup(580, 250,this)
                 };
 
             case 10:
-                return new Cup[]{
-                        new Cup(220, 450),
-                        new Cup(340, 320),
-                        new Cup(460, 400),
-                        new Cup(580, 200)
+                yield new Cup[]{
+                        new Cup(220, 450,this),
+                        new Cup(340, 320,this),
+                        new Cup(460, 400,this),
+                        new Cup(580, 200,this)
                 };
 
             default:
                 throw new IllegalArgumentException(
                         "Invalid level number"
                 );
-        }
+        };
+        score = cups.length;
     }
+
+
 
     /**
      * Determines the maximum number of attempts allowed
@@ -138,5 +145,13 @@ public class Level {
         };
 
         return names[levelNumber - 1];
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public Cup[] getCups() {
+        return cups;
     }
 }

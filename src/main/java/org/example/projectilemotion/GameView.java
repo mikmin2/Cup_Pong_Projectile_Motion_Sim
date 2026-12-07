@@ -97,8 +97,8 @@ public class GameView extends Pane {
      * array to simplify collision detection.
      */
     private void loadLevel() {
-
-        cups = level.createLevel(levelNumber);
+        level.createLevel(levelNumber);
+        cups =  level.getCups();
 
         platforms = new Rectangle[cups.length];
 

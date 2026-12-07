@@ -13,8 +13,11 @@ public class Cup extends Group {
 
 
     private HitBox[] hitBoxes;
+    private static boolean scored = false;
+    private Level level;
 
-    public Cup (double x, double y){
+    public Cup (double x, double y, Level level){
+        this.level = level;
         setLayoutX(x);
         setLayoutY(y);
 
@@ -64,6 +67,12 @@ public class Cup extends Group {
                 true, this
         );
 
+    }
+
+    // ran when the cup is scored to make it no longer scorable and decrease the cups remaining in it's parent Level
+    public  void setScored(boolean wasScored) {
+        scored = wasScored;
+        hitBoxes[2].setScoring(!wasScored);
     }
 
     public HitBox[] getHitBoxes() {

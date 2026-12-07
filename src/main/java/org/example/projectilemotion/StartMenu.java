@@ -232,7 +232,7 @@ public class StartMenu extends StackPane {
                                   double y,
                                   double scale) {
 
-        Cup cup = new Cup(x, y);
+        Cup cup = new Cup(x, y,null);
 
         cup.setScaleX(scale);
         cup.setScaleY(scale);
