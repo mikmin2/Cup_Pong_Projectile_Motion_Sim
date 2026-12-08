@@ -280,7 +280,11 @@ public class GameView extends Pane {
 
         currentBall.getPath().setOnFinished(e -> {
             if (level.getAttemptsRemaining() == 0 || level.getRemainingUnscoredCups() == 0) {
-                // add ending screen
+                if (level.getRemainingUnscoredCups() == 0) {
+                    // trigger win screen
+                } else {
+                    // trigger lose screen
+                }
 
                 shootButton.setDisable(true);
                 angleSlider.setDisable(true);
