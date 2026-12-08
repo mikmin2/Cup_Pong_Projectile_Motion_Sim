@@ -251,19 +251,13 @@ public class GameView extends Pane {
      */
     private void shoot() {
 
-        Ball currentBall =
-                balls[level.getAttemptsRemaining() - 1];
-
+        Ball currentBall = balls[level.getAttemptsRemaining() -1];
         currentBall.setAngle(angleSlider.getValue());
-
         currentBall.setVelocity(velocitySlider.getValue());
-
         currentBall.getArrow().setVisible(false);
 
         shootButton.setDisable(true);
-
         angleSlider.setDisable(true);
-
         velocitySlider.setDisable(true);
 
         boolean collision = false;
@@ -271,112 +265,70 @@ public class GameView extends Pane {
         int steps = 0;
 
         while (!collision && steps < 200) {
-
             currentBall.nextPosition();
-
             steps++;
 
             double ballX = currentBall.getSimX();
-
             double ballY = currentBall.getSimY();
-
-            double radius =
-                    currentBall.getCircle().getRadius();
+            double radius = currentBall.getCircle().getRadius();
 
             for (HitBox hitbox : allHitBoxes) {
-
                 if (hitbox.IsColliding(ballX, ballY, radius)) {
-
                     if (hitbox.isScoring()) {
-
                         collision = true;
 
                         break;
-
                     } else {
-
                         collision = true;
-
                         break;
                     }
                 }
             }
 
             if (!collision) {
-
                 for (Rectangle platform : platforms) {
-
-                    if (isPlatformColliding(
-                            platform,
-                            ballX,
-                            ballY,
-                            radius)) {
-
+                    if (isPlatformColliding(platform, ballX, ballY, radius)) {
                         collision = true;
-
                         break;
                     }
                 }
             }
-
             if (ballY + radius >= GROUND) {
-
                 collision = true;
+
             }
-
-            if (ballX - radius > WIDTH ||
-                    ballX + radius < 0) {
-
+            if (ballX - radius > WIDTH || ballX + radius < 0) {
                 collision = true;
-
                 System.out.println("Ball left the screen!");
             }
         }
 
-
+        currentBall.play();
         level.attemptMade();
+        attemptLabel.setText(String.format("%d attempts remaining",level.getAttemptsRemaining()));
 
-
-        attemptLabel.setText(
-                String.format(
-                        "%d attempts remaining",
-                        level.getAttemptsRemaining()
-                )
-        );
 
         currentBall.getPath().setOnFinished(e -> {
+            if (level.getAttemptsRemaining() == 0 || level.getRemainingUnscoredCups() == 0) {
+                sceneManager.showResults(level,levelNumber);
 
-            remainingCupsLabel.setText(
-                    String.format(
-                            "%d cups remaining",
-                            level.getRemainingUnscoredCups()
-                    )
-            );
-
-            currentBall.getPathVisualizer().setVisible(true);
-
-
-            if (!checkLevelStatus()) {
-
-
+                shootButton.setDisable(true);
+                angleSlider.setDisable(true);
+                velocitySlider.setDisable(true);
+            } else {
                 shootButton.setDisable(false);
-
                 angleSlider.setDisable(false);
-
                 velocitySlider.setDisable(false);
 
-                balls[level.getAttemptsRemaining() - 1]
-                        .setVelocity(velocitySlider.getValue());
-
-                balls[level.getAttemptsRemaining() - 1]
-                        .setAngle(angleSlider.getValue());
-
-                balls[level.getAttemptsRemaining() - 1]
-                        .getArrow().setVisible(true);
+                // enabling the next ball
+                balls[level.getAttemptsRemaining() -1].setVelocity(velocitySlider.getValue());
+                balls[level.getAttemptsRemaining() -1].setAngle(angleSlider.getValue());
+                balls[level.getAttemptsRemaining() -1].getArrow().setVisible(true);
             }
-        });
 
-        currentBall.play();
+            remainingCupsLabel.setText(String.format("%d cups remaining", level.getRemainingUnscoredCups()));
+            currentBall.getPathVisualizer().setVisible(true);
+        });
     }
 
     /**
@@ -582,16 +534,5 @@ public class GameView extends Pane {
      *
      * @return true if the level has ended, otherwise false
      */
-    private boolean checkLevelStatus() {
 
-        if (level.getRemainingUnscoredCups() == 0 ||
-                level.getAttemptsRemaining() <= 0) {
-
-            sceneManager.showResults(level, levelNumber);
-
-            return true;
-        }
-
-        return false;
-    }
 }

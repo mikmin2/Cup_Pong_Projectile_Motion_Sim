@@ -31,7 +31,7 @@ public class Ball {
     // the gravity value of the simulation, feel free to adjust to your liking
     private final static double YAccel = 98;
     // the grouping of transition animations, which plays them in order when .play() is called
-    private static SequentialTransition path = new SequentialTransition();
+    private SequentialTransition path = new SequentialTransition();
     // internal value for calculations, this is the current final  X position of the ball at the end of the animation
     private double simX;
     // ditto for Y
@@ -208,7 +208,7 @@ public class Ball {
         return isOverlapping;
     }
 
-    public static SequentialTransition getPath() {
+    public SequentialTransition getPath() {
         return path;
     }
 
