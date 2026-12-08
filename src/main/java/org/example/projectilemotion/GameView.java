@@ -1,5 +1,6 @@
 package org.example.projectilemotion;
 
+import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -13,9 +14,11 @@ import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.Rectangle;
+import javafx.util.Duration;
 
 
 public class GameView extends Pane {
+
     private final int WIDTH = 700;
     private final int HEIGHT = 700;
     private final int GROUND = 690;
@@ -48,10 +51,10 @@ public class GameView extends Pane {
     /**
      * Constructor that initializes the gameplay screen,
      * creates the background, loads the selected level,
-     * and automatically launches the balls after one second (for now).
+     * and initializes the gameplay controls.
      *
-     * @param sceneManager the class object that is responsible for switching
-     *                     between game screens
+     * @param sceneManager the class object responsible
+     *                     for switching between game screens
      * @param levelNumber the selected level number
      */
     public GameView(SceneManager sceneManager,
@@ -72,7 +75,6 @@ public class GameView extends Pane {
         createTopBar();
 
         createControls();
-
     }
 
     /**
@@ -104,7 +106,8 @@ public class GameView extends Pane {
 
     /**
      * Loads the selected level by creating its cups,
-     * supporting platforms, and collision hitboxes.
+     * supporting platforms, collision hitboxes,
+     * sliders and available balls.
      *
      * Collects the hitboxes from every cup into a single
      * array to simplify collision detection.
@@ -112,13 +115,30 @@ public class GameView extends Pane {
     private void loadLevel() {
 
         level = new Level(levelNumber);
+
         angleSlider = new Slider(0, 90, 55);
+
         velocitySlider = new Slider(50, 300, 165);
+
         cups = level.getCups();
+
         platforms = new Rectangle[cups.length];
+
         balls = new Ball[level.getMaxAttempts()];
-        attemptLabel.setText(String.format("%d attempts remaining",level.getAttemptsRemaining()));
-        remainingCupsLabel.setText(String.format("%d cups remaining", level.getRemainingUnscoredCups()));
+
+        attemptLabel.setText(
+                String.format(
+                        "%d attempts remaining",
+                        level.getAttemptsRemaining()
+                )
+        );
+
+        remainingCupsLabel.setText(
+                String.format(
+                        "%d cups remaining",
+                        level.getRemainingUnscoredCups()
+                )
+        );
 
         allHitBoxes = new HitBox[cups.length * 3];
 
@@ -126,6 +146,7 @@ public class GameView extends Pane {
                 "-fx-font-size: 16px;" +
                         "-fx-text-fill: white;"
         );
+
         remainingCupsLabel.setStyle(
                 "-fx-font-size: 16px;" +
                         "-fx-text-fill: white;"
@@ -141,7 +162,6 @@ public class GameView extends Pane {
 
             for (HitBox hitbox : cups[i].getHitBoxes()) {
 
-
                 allHitBoxes[index] = hitbox;
 
                 index++;
@@ -149,21 +169,32 @@ public class GameView extends Pane {
         }
 
         velocitySlider.setShowTickLabels(true);
+
         velocitySlider.setShowTickMarks(true);
+
         velocitySlider.setMajorTickUnit(50);
 
         angleSlider.setShowTickLabels(true);
+
         angleSlider.setShowTickMarks(true);
+
         angleSlider.setMajorTickUnit(15);
 
         getChildren().addAll(cups);
+
         for (int i = 0; i < balls.length; i++) {
-            balls[i] = new Ball(START_X,START_Y);
+
+            balls[i] = new Ball(START_X, START_Y);
+
             balls[i].setAngle(angleSlider.getValue());
+
             balls[i].setVelocity(velocitySlider.getValue());
+
             balls[i].getArrow().setVisible(false);
+
             getChildren().addAll(balls[i].getNodes());
         }
+
         balls[balls.length - 1].getArrow().setVisible(true);
     }
 
@@ -178,7 +209,9 @@ public class GameView extends Pane {
     private Rectangle createPlatform(Cup cup) {
 
         double x = cup.getLayoutX() + 5;
+
         double y = cup.getLayoutY() + 120;
+
         double platformHeight = GROUND - y;
 
         Rectangle platform = new Rectangle(
@@ -203,31 +236,34 @@ public class GameView extends Pane {
     }
 
     /**
-     * Calculates the balls's trajectory and checks for
-     * collisions with cups, platforms, the ground,
+     * Calculates the current ball's trajectory and checks
+     * for collisions with cups, platforms, the ground,
      * and the horizontal boundaries of the screen.
      *
-     * A scoring collision is only accepted when the balls
-     * is moving downward through a scoring hitbox.
+     * Updates the remaining attempts and cups after
+     * each shot.
      *
-     * The simulation stops when a collision is detected
-     * or when the maximum number of simulation steps
-     * has been reached.
+     * Checks whether the level has been completed or
+     * failed once the ball animation finishes.
      *
-     * Plays the calculated balls animation after completing
-     * the trajectory calculations.
-     *
-     * this class is subject to change as the game controls get added
+     * If the level is still ongoing, the controls are
+     * re-enabled and the next ball is prepared.
      */
     private void shoot() {
 
-        Ball currentBall = balls[level.getAttemptsRemaining() -1];
+        Ball currentBall =
+                balls[level.getAttemptsRemaining() - 1];
+
         currentBall.setAngle(angleSlider.getValue());
+
         currentBall.setVelocity(velocitySlider.getValue());
+
         currentBall.getArrow().setVisible(false);
 
         shootButton.setDisable(true);
+
         angleSlider.setDisable(true);
+
         velocitySlider.setDisable(true);
 
         boolean collision = false;
@@ -235,102 +271,155 @@ public class GameView extends Pane {
         int steps = 0;
 
         while (!collision && steps < 200) {
+
             currentBall.nextPosition();
+
             steps++;
 
             double ballX = currentBall.getSimX();
+
             double ballY = currentBall.getSimY();
-            double radius = currentBall.getCircle().getRadius();
+
+            double radius =
+                    currentBall.getCircle().getRadius();
 
             for (HitBox hitbox : allHitBoxes) {
-                if (hitbox.IsColliding(ballX, ballY, radius)) {
-                    if (hitbox.isScoring()) {
-                            collision = true;
 
-                            break;
-                    } else {
+                if (hitbox.IsColliding(ballX, ballY, radius)) {
+
+                    if (hitbox.isScoring()) {
+
                         collision = true;
+
+                        break;
+
+                    } else {
+
+                        collision = true;
+
                         break;
                     }
                 }
             }
 
             if (!collision) {
+
                 for (Rectangle platform : platforms) {
-                    if (isPlatformColliding(platform, ballX, ballY, radius)) {
+
+                    if (isPlatformColliding(
+                            platform,
+                            ballX,
+                            ballY,
+                            radius)) {
+
                         collision = true;
+
                         break;
                     }
                 }
             }
+
             if (ballY + radius >= GROUND) {
+
+                collision = true;
+            }
+
+            if (ballX - radius > WIDTH ||
+                    ballX + radius < 0) {
+
                 collision = true;
 
-            }
-            if (ballX - radius > WIDTH || ballX + radius < 0) {
-                collision = true;
                 System.out.println("Ball left the screen!");
             }
         }
 
-        currentBall.play();
-        level.attemptMade();
-        attemptLabel.setText(String.format("%d attempts remaining",level.getAttemptsRemaining()));
 
+        level.attemptMade();
+
+
+        attemptLabel.setText(
+                String.format(
+                        "%d attempts remaining",
+                        level.getAttemptsRemaining()
+                )
+        );
 
         currentBall.getPath().setOnFinished(e -> {
-            if (level.getAttemptsRemaining() == 0 || level.getRemainingUnscoredCups() == 0) {
-                if (level.getRemainingUnscoredCups() == 0) {
-                    // trigger win screen
-                } else {
-                    // trigger lose screen
-                }
 
-                shootButton.setDisable(true);
-                angleSlider.setDisable(true);
-                velocitySlider.setDisable(true);
-            } else {
+            remainingCupsLabel.setText(
+                    String.format(
+                            "%d cups remaining",
+                            level.getRemainingUnscoredCups()
+                    )
+            );
+
+            currentBall.getPathVisualizer().setVisible(true);
+
+
+            if (!checkLevelStatus()) {
+
+
                 shootButton.setDisable(false);
+
                 angleSlider.setDisable(false);
+
                 velocitySlider.setDisable(false);
 
-                // enabling the next ball
-                balls[level.getAttemptsRemaining() -1].setVelocity(velocitySlider.getValue());
-                balls[level.getAttemptsRemaining() -1].setAngle(angleSlider.getValue());
-                balls[level.getAttemptsRemaining() -1].getArrow().setVisible(true);
+                balls[level.getAttemptsRemaining() - 1]
+                        .setVelocity(velocitySlider.getValue());
+
+                balls[level.getAttemptsRemaining() - 1]
+                        .setAngle(angleSlider.getValue());
+
+                balls[level.getAttemptsRemaining() - 1]
+                        .getArrow().setVisible(true);
             }
-
-            remainingCupsLabel.setText(String.format("%d cups remaining", level.getRemainingUnscoredCups()));
-            currentBall.getPathVisualizer().setVisible(true);
         });
-    }
-    /**
 
-     * Determines whether the balls is colliding
+        currentBall.play();
+    }
+
+    /**
+     * Determines whether the ball is colliding
      * with the platform.
      *
      * Finds the closest point on the platform to the
-     * center of the balls and compares the squared distance
+     * center of the ball and compares the squared distance
      * between these points to the squared radius.
      *
      * @param platform the platform being checked
-     * @param ballX the horizontal position of the balls's center
-     * @param ballY the vertical position of the balls's center
-     * @param radius the radius of the balls
-     * @return true if the balls touches or overlaps the platform,
+     * @param ballX the horizontal position of the ball's center
+     * @param ballY the vertical position of the ball's center
+     * @param radius the radius of the ball
+     * @return true if the ball touches or overlaps the platform,
      *         otherwise false
      */
-    private boolean isPlatformColliding(Rectangle platform, double ballX, double ballY, double radius) {
+    private boolean isPlatformColliding(
+            Rectangle platform,
+            double ballX,
+            double ballY,
+            double radius) {
 
         double left = platform.getX();
+
         double right = left + platform.getWidth();
+
         double top = platform.getY();
+
         double bottom = top + platform.getHeight();
-        double closestX = Math.max(left, Math.min(ballX, right));
-        double closestY = Math.max(top, Math.min(ballY, bottom));
+
+        double closestX =
+                Math.max(left, Math.min(ballX, right));
+
+        double closestY =
+                Math.max(top, Math.min(ballY, bottom));
+
         double distanceX = ballX - closestX;
+
         double distanceY = ballY - closestY;
-        return distanceX * distanceX + distanceY * distanceY <= radius * radius;
+
+        return distanceX * distanceX +
+                distanceY * distanceY <= radius * radius;
     }
 
     /**
@@ -361,8 +450,11 @@ public class GameView extends Pane {
         HBox topBar = new HBox(20);
 
         topBar.setAlignment(Pos.CENTER);
+
         topBar.setPrefWidth(WIDTH);
+
         topBar.setLayoutY(15);
+
         topBar.getChildren().addAll(
                 levelLabel,
                 levelName
@@ -374,6 +466,7 @@ public class GameView extends Pane {
     /**
      * Creates the gameplay control panel containing
      * the launch angle slider, initial velocity slider,
+     * remaining attempts, remaining cups,
      * shoot button and main menu button.
      */
     private void createControls() {
@@ -395,7 +488,10 @@ public class GameView extends Pane {
 
         angleSlider.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
-                    balls[level.getAttemptsRemaining() - 1].setAngle((double)newValue);
+
+                    balls[level.getAttemptsRemaining() - 1]
+                            .setAngle((double) newValue);
+
                     angleLabel.setText(
                             String.format(
                                     "Launch Angle: %.1f°",
@@ -405,7 +501,8 @@ public class GameView extends Pane {
                 }
         );
 
-        Label velocityLabel = new Label("Initial Velocity: 165");
+        Label velocityLabel =
+                new Label("Initial Velocity: 165");
 
         velocityLabel.setStyle(
                 "-fx-text-fill: white;" +
@@ -414,7 +511,10 @@ public class GameView extends Pane {
 
         velocitySlider.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
-                    balls[level.getAttemptsRemaining() -1].setVelocity((double)newValue);
+
+                    balls[level.getAttemptsRemaining() - 1]
+                            .setVelocity((double) newValue);
+
                     velocityLabel.setText(
                             String.format(
                                     "Initial Velocity: %.1f",
@@ -424,10 +524,10 @@ public class GameView extends Pane {
                 }
         );
 
-
-
         shootButton = new Button("SHOOT");
+
         shootButton.setPrefSize(240, 45);
+
         shootButton.setStyle(
                 "-fx-background-color: crimson;" +
                         "-fx-text-fill: white;" +
@@ -447,9 +547,13 @@ public class GameView extends Pane {
         VBox controls = new VBox(20);
 
         controls.setAlignment(Pos.CENTER);
+
         controls.setPadding(new Insets(20));
+
         controls.setPrefSize(300, HEIGHT);
+
         controls.setLayoutX(WIDTH);
+
         controls.setStyle(
                 "-fx-background-color: #202824;"
         );
@@ -469,6 +573,25 @@ public class GameView extends Pane {
         getChildren().add(controls);
     }
 
+    /**
+     * Determines whether the player has completed the level
+     * or has run out of attempts.
+     *
+     * Displays the results screen if either condition
+     * has been satisfied.
+     *
+     * @return true if the level has ended, otherwise false
+     */
+    private boolean checkLevelStatus() {
 
+        if (level.getRemainingUnscoredCups() == 0 ||
+                level.getAttemptsRemaining() <= 0) {
 
+            sceneManager.showResults(level, levelNumber);
+
+            return true;
+        }
+
+        return false;
+    }
 }

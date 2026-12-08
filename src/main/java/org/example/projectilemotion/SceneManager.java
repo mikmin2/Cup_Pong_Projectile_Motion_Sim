@@ -134,4 +134,22 @@ public class SceneManager {
         stage.setScene(scene);
     }
 
+    /**
+     * Creates and displays the results screen after
+     * the player completes or fails a level.
+     *
+     * @param level the completed Level object
+     * @param levelNumber the completed level number
+     */
+    public void showResults(Level level, int levelNumber) {
+
+        ResultsView results = new ResultsView(
+                this,
+                level,
+                levelNumber
+        );
+
+        changeScene(results);
+    }
+
 }
