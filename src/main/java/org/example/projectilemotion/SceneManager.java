@@ -7,13 +7,20 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.AudioClip;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
+import java.util.Objects;
 
 
 public class SceneManager {
     private final Stage stage;
+
+    String buttonClickSoundPath = Objects.requireNonNull(
+            getClass().getResource("/mixkit-on-or-off-light-switch-tap-2585_8k_mono.wav")
+    ).toExternalForm();
+    private final AudioClip buttonClickSound = new AudioClip(buttonClickSoundPath);
 
     /**
      * Constructor that initializes the SceneManager
@@ -101,8 +108,10 @@ public class SceneManager {
 
             button.setPrefSize(130, 90);
 
-            button.setOnAction(e ->
-                    showGameplay(selectedLevel));
+            button.setOnAction(e -> {
+                    buttonClickSound.play();
+                        showGameplay(selectedLevel);
+                    });
 
             levels.add(
                     button,
@@ -112,7 +121,10 @@ public class SceneManager {
         }
         Button backButton = new Button("MAIN MENU");
 
-        backButton.setOnAction(e -> showStartMenu());
+        backButton.setOnAction(e -> {
+            buttonClickSound.play();
+            showStartMenu();
+        });
 
         layout.getChildren().addAll(
                 title,

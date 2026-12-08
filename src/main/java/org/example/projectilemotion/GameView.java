@@ -9,12 +9,15 @@ import javafx.scene.control.Slider;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.AudioClip;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
+
+import java.util.Objects;
 
 
 public class GameView extends Pane {
@@ -47,6 +50,19 @@ public class GameView extends Pane {
     Label attemptLabel = new Label();
 
     Label remainingCupsLabel = new Label();
+
+    String buttonClickSoundPath = Objects.requireNonNull(
+            getClass().getResource("/mixkit-on-or-off-light-switch-tap-2585_8k_mono.wav")
+    ).toExternalForm();
+    String ballCollisionSoundPath = Objects.requireNonNull(
+            getClass().getResource("/mixkit-light-impact-on-the-ground-2070_8k_mono.wav")
+    ).toExternalForm();
+    String cupScoredSoundPath = Objects.requireNonNull(
+            getClass().getResource("/mixkit-space-coin-win-notification-271_3__8k_mono.wav")
+    ).toExternalForm();
+    private final AudioClip buttonClickSound = new AudioClip(buttonClickSoundPath);
+    private final AudioClip ballCollisionSound = new AudioClip(ballCollisionSoundPath);
+    private final AudioClip cupScoredSound = new AudioClip(cupScoredSoundPath);
 
     /**
      * Constructor that initializes the gameplay screen,
@@ -255,6 +271,7 @@ public class GameView extends Pane {
         currentBall.setAngle(angleSlider.getValue());
         currentBall.setVelocity(velocitySlider.getValue());
         currentBall.getArrow().setVisible(false);
+        int initialScore = level.getRemainingUnscoredCups();
 
         shootButton.setDisable(true);
         angleSlider.setDisable(true);
@@ -274,14 +291,8 @@ public class GameView extends Pane {
 
             for (HitBox hitbox : allHitBoxes) {
                 if (hitbox.IsColliding(ballX, ballY, radius)) {
-                    if (hitbox.isScoring()) {
-                        collision = true;
-
-                        break;
-                    } else {
-                        collision = true;
-                        break;
-                    }
+                    collision = true;
+                    break;
                 }
             }
 
@@ -309,6 +320,12 @@ public class GameView extends Pane {
 
 
         currentBall.getPath().setOnFinished(e -> {
+            ballCollisionSound.play();
+            if (initialScore != level.getRemainingUnscoredCups()) {
+                cupScoredSound.play();
+            }
+
+
             if (level.getAttemptsRemaining() == 0 || level.getRemainingUnscoredCups() == 0) {
                 sceneManager.showResults(level,levelNumber);
 
@@ -487,14 +504,19 @@ public class GameView extends Pane {
                         "-fx-font-weight: bold;"
         );
 
-        shootButton.setOnAction(e -> shoot());
+        shootButton.setOnAction(e ->  {
+            buttonClickSound.play();
+            shoot();
+        });
 
         mainMenuButton = new Button("MAIN MENU");
 
         mainMenuButton.setPrefSize(240, 45);
 
-        mainMenuButton.setOnAction(e ->
-                sceneManager.showStartMenu());
+        mainMenuButton.setOnAction(e -> {
+                    buttonClickSound.play();
+                    sceneManager.showStartMenu();
+                });
 
         VBox controls = new VBox(20);
 

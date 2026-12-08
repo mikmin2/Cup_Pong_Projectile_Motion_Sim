@@ -10,12 +10,20 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.AudioClip;
 import javafx.scene.paint.*;
 import javafx.scene.shape.*;
+
+import java.util.Objects;
 
 public class StartMenu extends StackPane {
 
     private final SceneManager sceneManager;
+
+    String buttonClickSoundPath = Objects.requireNonNull(
+            getClass().getResource("/mixkit-on-or-off-light-switch-tap-2585_8k_mono.wav")
+    ).toExternalForm();
+    private final AudioClip buttonClickSound = new AudioClip(buttonClickSoundPath);
 
     /**
      * Constructor that creates the main menu of the Cup Pong game.
@@ -79,14 +87,17 @@ public class StartMenu extends StackPane {
 
         Button exitButton = new Button("EXIT");
 
-        playButton.setOnAction(e ->
-                sceneManager.showLevelSelection());
+        playButton.setOnAction(e -> {
+            buttonClickSound.play();
+                sceneManager.showLevelSelection();});
 
-        instructionsButton.setOnAction(e ->
-                showInstructions());
+        instructionsButton.setOnAction(e -> {
+            buttonClickSound.play();
+                showInstructions();});
 
-        exitButton.setOnAction(e ->
-                Platform.exit());
+        exitButton.setOnAction(e -> {
+            buttonClickSound.play();
+                Platform.exit();});
 
         VBox buttons = new VBox(15);
 

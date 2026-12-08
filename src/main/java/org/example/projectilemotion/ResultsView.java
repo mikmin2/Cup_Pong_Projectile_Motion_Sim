@@ -5,6 +5,9 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.media.AudioClip;
+
+import java.util.Objects;
 
 public class ResultsView extends VBox {
     private final SceneManager sceneManager;
@@ -16,6 +19,18 @@ public class ResultsView extends VBox {
      * @param level the Level object containing the game results
      * @param levelNumber the completed level number
      */
+    String buttonClickSoundPath = Objects.requireNonNull(
+            getClass().getResource("/mixkit-on-or-off-light-switch-tap-2585_8k_mono.wav")
+    ).toExternalForm();
+    private final AudioClip buttonClickSound = new AudioClip(buttonClickSoundPath);
+    String victorySoundPath = Objects.requireNonNull(
+            getClass().getResource("/mixkit-correct-positive-answer-949_8k_mono.wav")
+    ).toExternalForm();
+    private final AudioClip victorySound = new AudioClip(victorySoundPath);
+    String lossSoundPath = Objects.requireNonNull(
+            getClass().getResource("/mixkit-player-losing-or-failing-2042_8k_mono.wav")
+    ).toExternalForm();
+    private final AudioClip lossSound = new AudioClip(lossSoundPath);
     public ResultsView(SceneManager sceneManager,
                        Level level,
                        int levelNumber) {
@@ -63,7 +78,7 @@ public class ResultsView extends VBox {
         Label resultTitle = new Label();
 
         if (won) {
-
+            victorySound.play();
             resultTitle.setText("YOU WIN!");
 
             resultTitle.setStyle(
@@ -73,7 +88,7 @@ public class ResultsView extends VBox {
             );
 
         } else {
-
+            lossSound.play();
             resultTitle.setText("YOU LOSE!");
 
             resultTitle.setStyle(
@@ -170,8 +185,9 @@ public class ResultsView extends VBox {
                             "-fx-font-weight: bold;"
             );
 
-            retryButton.setOnAction(e ->
-                    sceneManager.showGameplay(levelNumber));
+            retryButton.setOnAction(e -> {
+                buttonClickSound.play();
+                    sceneManager.showGameplay(levelNumber);});
 
             getChildren().add(retryButton);
         }
@@ -196,15 +212,18 @@ public class ResultsView extends VBox {
 
         levelSelectionButton.setPrefSize(250, 50);
 
-        levelSelectionButton.setOnAction(e ->
-                sceneManager.showLevelSelection());
+        levelSelectionButton.setOnAction(e -> {
+                    buttonClickSound.play();
+                    sceneManager.showLevelSelection();
+                });
 
         Button mainMenuButton = new Button("MAIN MENU");
 
         mainMenuButton.setPrefSize(250, 50);
 
-        mainMenuButton.setOnAction(e ->
-                sceneManager.showStartMenu());
+        mainMenuButton.setOnAction(e -> {
+                buttonClickSound.play();
+                sceneManager.showStartMenu();});
 
         getChildren().addAll(
                 levelSelectionButton,
