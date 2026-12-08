@@ -35,19 +35,19 @@ public class StartMenu extends StackPane {
         Label heading = new Label("A PROJECTILE MOTION EXPERIENCE");
 
         heading.setStyle(
-                "-fx-font-size: 13px;" + "-fx-text-fill: Color.TAN;" + "-fx-font-weight: bold;"
+                "-fx-font-size: 13px;" + "-fx-text-fill: tan;" + "-fx-font-weight: bold;"
         );
 
         Label cupTitle = new Label("CUP");
 
         cupTitle.setStyle(
-                "-fx-font-size: 120px;" + "-fx-font-weight: bold;" + "-fx-text-fill: Color.LIGHTGREY;"
+                "-fx-font-size: 120px;" + "-fx-font-weight: bold;" + "-fx-text-fill: lightGrey;"
         );
 
         Label pongTitle = new Label("PONG");
 
         pongTitle.setStyle(
-                "-fx-font-size: 120px;" + "-fx-font-weight: bold;" + "-fx-text-fill: Color.CRIMSON;"
+                "-fx-font-size: 120px;" + "-fx-font-weight: bold;" + "-fx-text-fill: crimson;"
         );
 
         VBox titles = new VBox(-30);
@@ -62,13 +62,13 @@ public class StartMenu extends StackPane {
         );
 
         subtitle.setStyle(
-                "-fx-font-size: 20px;" + "-fx-text-fill: Color.BLANCHEDALMOND;"
+                "-fx-font-size: 20px;" + "-fx-text-fill: BLANCHEDALMOND;"
         );
 
         Button playButton = new Button("PLAY");
 
         playButton.setStyle(
-                "-fx-background-color: Color.CRIMSON;" +
+                "-fx-background-color: CRIMSON;" +
                         "-fx-text-fill: white;" +
                         "-fx-font-size: 18px;" +
                         "-fx-font-weight: bold;" +
@@ -102,7 +102,7 @@ public class StartMenu extends StackPane {
 
         footer.setStyle(
                 "-fx-font-size: 13px;" +
-                        "-fx-text-fill: Color.TAN;" +
+                        "-fx-text-fill: TAN;" +
                         "-fx-font-weight: bold;"
         );
 

@@ -70,7 +70,7 @@ public class SceneManager {
         layout.setAlignment(Pos.CENTER);
 
         layout.setStyle(
-                "-fx-background-color: Color.DARKGREEN;"
+                "-fx-background-color: DARKGREEN;"
         );
 
         Label title = new Label("SELECT LEVEL");
