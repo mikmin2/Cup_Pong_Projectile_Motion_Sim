@@ -70,7 +70,7 @@ public class SceneManager {
         layout.setAlignment(Pos.CENTER);
 
         layout.setStyle(
-                "-fx-background-color: DARKGREEN;"
+                "-fx-background-color: linear-gradient(to bottom left, #131817, #4c4c3c);"
         );
 
         Label title = new Label("SELECT LEVEL");
@@ -78,7 +78,7 @@ public class SceneManager {
         title.setStyle(
                 "-fx-font-size: 42px;" +
                         "-fx-font-weight: bold;" +
-                        "-fx-text-fill: white;"
+                        "-fx-text-fill: lightGrey;"
         );
 
         GridPane levels = new GridPane();
@@ -92,6 +92,12 @@ public class SceneManager {
             int selectedLevel = i;
 
             Button button = new Button("Level " + i);
+            button.setStyle(
+                    "-fx-background-color: crimson;" +
+                    "-fx-background-radius: 6;" +
+                    "-fx-text-fill: #131817;" +
+                    "-fx-font-size: 20;" +
+                    "-fx-font-weight: bold");
 
             button.setPrefSize(130, 90);
 
@@ -104,7 +110,7 @@ public class SceneManager {
                     (i - 1) / 5
             );
         }
-        Button backButton = new Button("Main Menu");
+        Button backButton = new Button("MAIN MENU");
 
         backButton.setOnAction(e -> showStartMenu());
 
